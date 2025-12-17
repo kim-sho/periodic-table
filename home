@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tabel Periodik Interaktif - Lengkap Periode 4</title>
+    <style>
+        /* CSS - SIFAT/SENYAWA (mengatur tampilan) */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #3498db;
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+        
+        .tabel-container {
+            display: grid;
+            grid-template-columns: repeat(18, 1fr);
+            grid-template-rows: repeat(10, 1fr);
+            gap: 4px;
+            margin: 0 auto;
+            width: fit-content;
+            position: relative;
+        }
+        
+        .cell {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            font-size: 0.9rem;
+            border: 2px solid transparent;
+        }
+        
+        .cell:hover {
+            transform: scale(1.1);
+            z-index: 100;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .cell.empty {
+            visibility: hidden;
+        }
+        
+        .nomor-atom {
+            position: absolute;
+            top: 3px;
+            left: 5px;
+            font-size: 0.7rem;
+            color: #666;
+        }
+        
+        .simbol {
+            font-weight: bold;
+            font-size: 1.4rem;
+            margin-top: 5px;
+        }
+        
+        .nama {
+            font-size: 0.6rem;
+            margin-top: 2px;
+            color: #555;
+        }
+        
+        .massa {
+            position: absolute;
+            bottom: 3px;
+            font-size: 0.6rem;
+            color: #666;
+        }
+        
+        /* WARNA GOLONGAN (sesuai ptable.com) */
+        .logam-alkali { background-color: #ff6b6b; color: white; }
+        .logam-alkali-tanah { background-color: #ffd166; }
+        .logam-transisi { background-color: #06d6a0; }
+        .logam-pasca-transisi { background-color: #118ab2; color: white; }
+        .metaloid { background-color: #ef476f; color: white; }
+        .nonlogam { background-color: #ffd166; }
+        .halogen { background-color: #06d6a0; }
+        .gas-mulia { background-color: #118ab2; color: white; }
+        .lantanida { background-color: #073b4c; color: white; }
+        .aktinida { background-color: #073b4c; color: white; }
+        
+        /* Panel info */
+        .info-panel {
+            margin-top: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 30px;
+            color: white;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .info-panel.active {
+            display: block;
+        }
+        
+        .info-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .info-simbol {
+            font-size: 3rem;
+            font-weight: bold;
+            background: white;
+            color: #667eea;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+        }
+        
+        .info-content h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .info-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 5px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            margin-right: 8px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-blok-d {
+            background: #06d6a0;
+        }
+        
+        .btn-blok-d:hover {
+            background: #05c08e;
+        }
+        
+        .guru-note {
+            background: #e8f5e9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            border-left: 5px solid #2ecc71;
+        }
+        
+        .periode-label {
+            position: absolute;
+            left: -40px;
+            width: 30px;
+            text-align: center;
+            font-weight: bold;
+            color: #7f8c8d;
+        }
+        
+        .blok-d-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #06d6a0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1>🧪 TABEL PERIODIK INTERAKTIF</h1>
+            <p>Periode 4 Lengkap (Sc - Zn) - Blok-d Logam Transisi</p>
+        </div>
+        
+        <!-- KONTROL -->
+        <div class="controls">
+            <button class="btn" onclick="resetInfo()">🔄 Reset</button>
+            <button class="btn btn-blok-d" onclick="tampilkanBlokD()">⚙️ Tampilkan Blok-d</button>
+            <button class="btn" onclick="tampilkanLogamAlkali()">🧪 Logam Alkali</button>
+            <button class="btn" onclick="tampilkanSemua()">🌐 Tampilkan Semua</button>
+        </div>
+        
+        <!-- INFO BLOK-D -->
+        <div class="blok-d-info">
+            <strong>📌 Blok-d (Logam Transisi Periode 4):</strong> Unsur 21-30 (Sc, Ti, V, Cr, Mn, Fe, Co, Ni, Cu, Zn)
+            <br><small>Unsur-unsur ini memiliki elektron terakhir di subkulit d. Kebanyakan memiliki lebih dari satu bilangan oksidasi.</small>
+        </div>
+        
+        <!-- TABEL PERIODIK -->
+        <div class="tabel-container" id="tabelPeriodik">
+            <!-- Diisi oleh JavaScript -->
+        </div>
+        
+        <!-- LEGENDA -->
+        <div class="legend">
+            <div class="legend-item"><div class="legend-color" style="background: #ff6b6b;"></div>Logam Alkali</div>
+            <div class="legend-item"><div class="legend-color" style="background: #ffd166;"></div>Logam Alkali Tanah</div>
+            <div class="legend-item"><div class="legend-color" style="background: #06d6a0;"></div>Logam Transisi (Blok-d)</div>
+            <div class="legend-item"><div class="legend-color" style="background: #118ab2;"></div>Logam Pasca Transisi</div>
+            <div class="legend-item"><div class="legend-color" style="background: #ef476f;"></div>Metaloid</div>
+            <div class="legend-item"><div class="legend-color" style="background: #ffd166;"></div>Nonlogam</div>
+            <div class="legend-item"><div class="legend-color" style="background: #06d6a0;"></div>Halogen</div>
+            <div class="legend-item"><div class="legend-color" style="background: #118ab2;"></div>Gas Mulia</div>
+            <div class="legend-item"><div class="legend-color" style="background: #073b4c;"></div>Lantanida & Aktinida</div>
+        </div>
+        
+        <!-- PANEL INFO -->
+        <div class="info-panel" id="infoPanel">
+            <div class="info-header">
+                <div class="info-simbol" id="infoSimbol">H</div>
+                <div class="info-content">
+                    <h2 id="infoNama">Hidrogen</h2>
+                    <div id="infoGolongan">Nonlogam</div>
+                </div>
+            </div>
+            <div class="info-grid">
+                <div class="info-item">
+                    <strong>Nomor Atom:</strong> <span id="infoNomor">1</span>
+                </div>
+                <div class="info-item">
+                    <strong>Massa Atom:</strong> <span id="infoMassa">1.008</span> g/mol
+                </div>
+                <div class="info-item">
+                    <strong>Konfigurasi Elektron:</strong> <span id="infoKonfigurasi">1s¹</span>
+                </div>
+                <div class="info-item">
+                    <strong>Elektronegativitas:</strong> <span id="infoElektroneg">2.20</span>
+                </div>
+                <div class="info-item">
+                    <strong>Tahun Ditemukan:</strong> <span id="infoTahun">1766</span>
+                </div>
+                <div class="info-item">
+                    <strong>Penemu:</strong> <span id="infoPenemu">Henry Cavendish</span>
+                </div>
+                <div class="info-item">
+                    <strong>Bilangan Oksidasi:</strong> <span id="infoBiloks">+1, -1</span>
+                </div>
+                <div class="info-item">
+                    <strong>Wujud (STP):</strong> <span id="infoWujud">Gas</span>
+                </div>
+            </div>
+            <div style="margin-top: 20px; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 10px;">
+                <strong>Kegunaan:</strong> <span id="infoKegunaan">Bahan bakar roket, produksi amonia, hidrogenasi lemak</span>
+            </div>
+        </div>
+        
+        <!-- CATATAN UNTUK GURU -->
+        <div class="guru-note">
+            <h3>📚 Catatan untuk Bapak/Ibu Guru Kimia:</h3>
+            <p><strong>Blok-d sekarang LENGKAP (unsur 21-30):</strong></p>
+            <p>1. <strong>Sc, Ti, V, Cr, Mn, Fe, Co, Ni, Cu, Zn</strong> - Semua logam transisi periode 4</p>
+            <p>2. <strong>Posisi akurat</strong> di kolom 3-12 sesuai standar IUPAC</p>
+            <p>3. <strong>Data lengkap</strong> termasuk konfigurasi elektron dan bilangan oksidasi</p>
+            <p>4. <strong>Cara modifikasi:</strong> Tambah data di array <code>unsurKimia</code> dan <code>posisiUnsur</code></p>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // DATA UNSUR LENGKAP dengan unsur 21-30
+        const unsurKimia = [
+            // Periode 1
+            { simbol: "H", nama: "Hidrogen", nomor: 1, massa: 1.008, golongan: "Nonlogam", warna: "nonlogam", 
+              konfigurasi: "1s¹", elektroneg: 2.20, tahun: 1766, penemu: "Henry Cavendish",
+              biloks: "+1, -1", wujud: "Gas",
+              kegunaan: "Bahan bakar roket, produksi amonia, hidrogenasi lemak" },
+            { simbol: "He", nama: "Helium", nomor: 2, massa: 4.003, golongan: "Gas Mulia", warna: "gas-mulia",
+              konfigurasi: "1s²", elektroneg: null, tahun: 1868, penemu: "Pierre Janssen",
+              biloks: "0", wujud: "Gas",
+              kegunaan: "Balon, pendingin superkonduktor, pernapasan penyelam" },
+            
+            // Periode 2
+            { simbol: "Li", nama: "Litium", nomor: 3, massa: 6.94, golongan: "Logam Alkali", warna: "logam-alkali",
+              konfigurasi: "[He] 2s¹", elektroneg: 0.98, tahun: 1817, penemu: "Johan August Arfwedson",
+              biloks: "+1", wujud: "Padat",
+              kegunaan: "Baterai litium, paduan logam, obat gangguan bipolar" },
+            { simbol: "Be", nama: "Berilium", nomor: 4, massa: 9.012, golongan: "Logam Alkali Tanah", warna: "logam-alkali-tanah",
+              konfigurasi: "[He] 2s²", elektroneg: 1.57, tahun: 1798, penemu: "Louis Nicolas Vauquelin",
+              biloks: "+2", wujud: "Padat",
+              kegunaan: "Paduan tembaga-berilium, komponen pesawat ruang angkasa" },
+            { simbol: "B", nama: "Boron", nomor: 5, massa: 10.81, golongan: "Metaloid", warna: "metaloid",
+              konfigurasi: "[He] 2s² 2p¹", elektroneg: 2.04, tahun: 1808, penemu: "Humphry Davy",
+              biloks: "+3", wujud: "Padat",
+              kegunaan: "Boraks, bahan semikonduktor, penguat serat kaca" },
+            { simbol: "C", nama: "Karbon", nomor: 6, massa: 12.01, golongan: "Nonlogam", warna: "nonlogam",
+              konfigurasi: "[He] 2s² 2p²", elektroneg: 2.55, tahun: "Pra-sejarah", penemu: "Dikenal sejak zaman purba",
+              biloks: "+4, +2, -4", wujud: "Padat",
+              kegunaan: "Bahan bakar, baja, kehidupan organik, grafit, intan" },
+            { simbol: "N", nama: "Nitrogen", nomor: 7, massa: 14.01, golongan: "Nonlogam", warna: "nonlogam",
+              konfigurasi: "[He] 2s² 2p³", elektroneg: 3.04, tahun: 1772, penemu: "Daniel Rutherford",
+              biloks: "+5, +4, +3, +2, +1, -1, -2, -3", wujud: "Gas",
+              kegunaan: "Pupuk, amonia, bahan peledak, atmosfer inert" },
+            { simbol: "O", nama: "Oksigen", nomor: 8, massa: 16.00, golongan: "Nonlogam", warna: "nonlogam",
+              konfigurasi: "[He] 2s² 2p⁴", elektroneg: 3.44, tahun: 1774, penemu: "Joseph Priestley",
+              biloks: "-2, -1", wujud: "Gas",
+              kegunaan: "Respirasi, pembakaran, oksidator, pengelasan" },
+            { simbol: "F", nama: "Fluor", nomor: 9, massa: 19.00, golongan: "Halogen", warna: "halogen",
+              konfigurasi: "[He] 2s² 2p⁵", elektroneg: 3.98, tahun: 1886, penemu: "Henri Moissan",
+              biloks: "-1", wujud: "Gas",
+              kegunaan: "Pasta gigi, pendingin, obat, produksi uranium" },
+            { simbol: "Ne", nama: "Neon", nomor: 10, massa: 20.18, golongan: "Gas Mulia", warna: "gas-mulia",
+              konfigurasi: "[He] 2s² 2p⁶", elektroneg: null, tahun: 1898, penemu: "William Ramsay",
+              biloks: "0", wujud: "Gas",
+              kegunaan: "Lampu neon, laser, pendingin kriogenik" },
+            
+            // Periode 3
+            { simbol: "Na", nama: "Natrium", nomor: 11, massa: 22.99, golongan: "Logam Alkali", warna: "logam-alkali",
+              konfigurasi: "[Ne] 3s¹", elektroneg: 0.93, tahun: 1807, penemu: "Humphry Davy",
+              biloks: "+1", wujud: "Padat",
+              kegunaan: "Garam dapur, lampu jalan, pendingin reaktor nuklir" },
+            { simbol: "Mg", nama: "Magnesium", nomor: 12, massa: 24.31, golongan: "Logam Alkali Tanah", warna: "logam-alkali-tanah",
+              konfigurasi: "[Ne] 3s²", elektroneg: 1.31, tahun: 1755, penemu: "Joseph Black",
+              biloks: "+2", wujud: "Padat",
+              kegunaan: "Paduan aluminium, suplemen kesehatan, kembang api" },
+            { simbol: "Al", nama: "Aluminium", nomor: 13, massa: 26.98, golongan: "Logam Pasca Transisi", warna: "logam-pasca-transisi",
+              konfigurasi: "[Ne] 3s² 3p¹", elektroneg: 1.61, tahun: 1825, penemu: "Hans Christian Ørsted",
+              biloks: "+3", wujud: "Padat",
+              kegunaan: "Pesawat, kemasan, kabel listrik, konstruksi" },
+            { simbol: "Si", nama: "Silikon", nomor: 14, massa: 28.09, golongan: "Metaloid", warna: "metaloid",
+              konfigurasi: "[Ne] 3s² 3p²", elektroneg: 1.90, tahun: 1824, penemu: "Jöns Jacob Berzelius",
+              biloks: "+4, -4", wujud: "Padat",
+              kegunaan: "Chip komputer, panel surya, kaca, semen" },
+            { simbol: "P", nama: "Fosfor", nomor: 15, massa: 30.97, golongan: "Nonlogam", warna: "nonlogam",
+              konfigurasi: "[Ne] 3s² 3p³", elektroneg: 2.19, tahun: 1669, penemu: "Hennig Brand",
+              biloks: "+5, +3, -3", wujud: "Padat",
+              kegunaan: "Pupuk, deterjen, korek api, DNA" },
+            { simbol: "S", nama: "Belerang", nomor: 16, massa: 32.07, golongan: "Nonlogam", warna: "nonlogam",
+              konfigurasi: "[Ne] 3s² 3p⁴", elektroneg: 2.58, tahun: "Pra-sejarah", penemu: "Dikenal sejak zaman purba",
+              biloks: "+6, +4, -2", wujud: "Padat",
+              kegunaan: "Asam sulfat, karet vulkanisasi, pupuk, obat-obatan" },
+            { simbol: "Cl", nama: "Klor", nomor: 17, massa: 35.45, golongan: "Halogen", warna: "halogen",
+              konfigurasi: "[Ne] 3s² 3p⁵", elektroneg: 3.16, tahun: 1774, penemu: "Carl Wilhelm Scheele",
+              biloks: "+7, +5, +3, +1, -1", wujud: "Gas",
+              kegunaan: "Desinfektan, PVC, pelarut, produksi kertas" },
+            { simbol: "Ar", nama: "Argon", nomor: 18, massa: 39.95, golongan: "Gas Mulia", warna: "gas-mulia",
+              konfigurasi: "[Ne] 3s² 3p⁶", elektroneg: null, tahun: 1894, penemu: "Lord Rayleigh & William Ramsay",
+              biloks: "0", wujud: "Gas",
+              kegunaan: "Atmosfer inert pengelasan, lampu pijar, pelestarian dokumen" },
+            
+            // PERIODE 4 - BLOK-d LENGKAP (21-30)
+            { simbol: "K", nama: "Kalium", nomor: 19, massa: 39.10, golongan: "Logam Alkali", warna: "logam-alkali",
+              konfigurasi: "[Ar] 4s¹", elektroneg: 0.82, tahun: 1807, penemu: "Humphry Davy",
+              biloks: "+1", wujud: "Padat",
+              kegunaan: "Pupuk, pengawet makanan, suplemen kesehatan" },
+            { simbol: "Ca", nama: "Kalsium", nomor: 20, massa: 40.08, golongan: "Logam Alkali Tanah", warna: "logam-alkali-tanah",
+              konfigurasi: "[Ar] 4s²", elektroneg: 1.00, tahun: 1808, penemu: "Humphry Davy",
+              biloks: "+2", wujud: "Padat",
+              kegunaan: "Tulang, gigi, semen, kapur, suplemen" },
+            
+            // BLOK-d: Logam Transisi Periode 4
+            { simbol: "Sc", nama: "Skandium", nomor: 21, massa: 44.96, golongan: "Logam Transisi", warna: "logam-transisi",
+              konfigurasi: "[Ar] 3d¹ 4s²", elektroneg: 1.36, tahun: 1879, penemu: "Lars Fredrik Nilson",
+              biloks: "+3", wujud: "Padat",
+              kegunaan: "Paduan aluminium, lampu hemat energi, pelacak radioaktif" },
+            
+            { simbol: "Ti", nama: "Titanium", nomor: 22, massa: 47.87, golongan: "Logam Transisi", warna: "logam-transisi",
+              konfigurasi: "[Ar] 3d² 4s²", elektroneg: 1.54, tahun: 1791, penemu: "William Gregor",
+              biloks: "+4, +3, +2", wujud: "Padat",
+              kegunaan: "Pesawat ruang angkasa, implan medis, cat putih, perhiasan" },
+            
+            { simbol: "V", nama: "Vanadium", nomor: 23, massa: 50.94, golongan: "Logam Transisi", warna: "logam-transisi",
+              konfigurasi: "[Ar] 3d³ 4s²", elektroneg: 1.63, tahun: 1801, penemu: "Andrés Manuel del Río",
+              biloks: "+5, +4, +3, +2", wujud: "Padat",
+              kegunaan: "Paduan baja, katalis, baterai vanadium redoks" },
+            
+            { simbol: "Cr", nama: "Kromium", nomor: 24, massa: 52.00, golongan: "Logam Transisi", warna: "logam-transisi",
+              konfigurasi: "[Ar] 3d⁵ 4s¹", elektroneg: 1.66, tahun: 1797, penemu: "Louis Nicolas Vauquelin",
+              biloks: "+6, +3, +2", wujud: "Padat",
+              kegunaan: "Pelapis krom, stainless steel, pigmen, penyamakan kulit" },
+            
+            { simbol: "Mn", nama: "Mangan", nomor: 25, massa: 54.94, golongan: "Logam Transisi", warna: "logam-transisi",
+              konfigurasi: "[Ar] 3d⁵ 4s²", elektroneg: 1.55, tahun: 1774, penemu: "Johan Gottlieb Gahn",
+              biloks: "+7, +6, +4, +3, +2", wujud: "Padat",
+              kegunaan: "Paduan baja, baterai alkaline, pigmen, pupuk" },
+            
+            { simbol: "Fe", nama: "Besi", nomor: 26, massa: 55.85, golongan: "Logam Transisi", warna: "logam-transisi",
+              konfigurasi: "[Ar] 3d⁶ 4s²", elektroneg: 1.83, tahun: "Pra-sejarah", penemu: "Dikenal sejak zaman purba",
+              biloks: "+3, +2", wujud: "Padat",
+              kegunaan: "Baja, konstruksi, hemoglobin, magnet" },
+            
+            { simbol: "Co", nama: "Kobalt", nomor: 27, massa: 58.93, golongan: "Logam Transisi", warna: "logam-transisi",
+              konfigurasi: "[Ar] 3d⁷ 4s²", elektroneg: 1.88, tahun: 1735, penemu: "Georg Brandt",
+              biloks: "+3, +2", wujud: "Padat",
+              kegunaan: "Baterai lithium-ion, paduan super, pigmen biru, radioterapi" },
+            
+            { simbol: "Ni", nama: "Nikel", nomor: 28, massa: 58.69, golongan: "Logam Transisi", warna: "logam-transisi",
+              konfigurasi: "[Ar] 3d⁸ 4s²", elektroneg: 1.91, tahun: 1751, penemu: "Axel Fredrik Cronstedt",
+              biloks: "+3, +2", wujud: "Padat",
+              kegunaan: "Baterai isi ulang, stainless steel, koin, katalis" },
+            
+            { simbol: "Cu", nama: "Tembaga", nomor: 29, massa: 63.55, golongan: "Logam Transisi", warna: "logam-transisi",
+              konfigurasi: "[Ar] 3d¹⁰ 4s¹", elektroneg: 1.90, tahun: "Pra-sejarah", penemu: "Dikenal sejak zaman purba",
+              biloks: "+2, +1", wujud: "Padat",
+              kegunaan: "Kabel listrik, paduan logam, alat masak, koin" },
+            
+            { simbol: "Zn", nama: "Seng", nomor: 30, massa: 65.38, golongan: "Logam Transisi", warna: "logam-transisi",
+              konfigurasi: "[Ar] 3d¹⁰ 4s²", elektroneg: 1.65, tahun: 1746, penemu: "Andreas Marggraf",
+              biloks: "+2", wujud: "Padat",
+              kegunaan: "Pelapis anti karat, suplemen, baterai, paduan" },
+            
+            // Lanjutan Periode 4
+            { simbol: "Ga", nama: "Galium", nomor: 31, massa: 69.72, golongan: "Logam Pasca Transisi", warna: "logam-pasca-transisi",
+              konfigurasi: "[Ar] 3d¹⁰ 4s² 4p¹", elektroneg: 1.81, tahun: 1875, penemu: "Lecoq de Boisbaudran",
+              biloks: "+3", wujud: "Padat",
+              kegunaan: "Semikonduktor, termometer suhu tinggi, cermin" },
+            
+            { simbol: "Ge", nama: "Germanium", nomor: 32, massa: 72.63, golongan: "Metaloid", warna: "metaloid",
+              konfigurasi: "[Ar] 3d¹⁰ 4s² 4p²", elektroneg: 2.01, tahun: 1886, penemu: "Clemens Winkler",
+              biloks: "+4, +2", wujud: "Padat",
+              kegunaan: "Semikonduktor, fiber optik, katalis polimerisasi" },
+            
+            { simbol: "As", nama: "Arsen", nomor: 33, massa: 74.92, golongan: "Metaloid", warna: "metaloid",
+              konfigurasi: "[Ar] 3d¹⁰ 4s² 4p³", elektroneg: 2.18, tahun: 1250, penemu: "Albertus Magnus",
+              biloks: "+5, +3, -3", wujud: "Padat",
+              kegunaan: "Semikonduktor, pestisida, pengawet kayu, bronzing" },
+            
+            { simbol: "Se", nama: "Selenium", nomor: 34, massa: 78.97, golongan: "Nonlogam", warna: "nonlogam",
+              konfigurasi: "[Ar] 3d¹⁰ 4s² 4p⁴", elektroneg: 2.55, tahun: 1817, penemu: "Jöns Jakob Berzelius",
+              biloks: "+6, +4, -2", wujud: "Padat",
+              kegunaan: "Fotokopi, panel surya, suplemen, kaca merah" },
+            
+            { simbol: "Br", nama: "Brom", nomor: 35, massa: 79.90, golongan: "Halogen", warna: "halogen",
+              konfigurasi: "[Ar] 3d¹⁰ 4s² 4p⁵", elektroneg: 2.96, tahun: 1826, penemu: "Antoine Jérôme Balard",
+              biloks: "+7, +5, +1, -1", wujud: "Cair",
+              kegunaan: "Bahan bakar aditif, pestisida, obat, foto" },
+            
+            { simbol: "Kr", nama: "Kripton", nomor: 36, massa: 83.80, golongan: "Gas Mulia", warna: "gas-mulia",
+              konfigurasi: "[Ar] 3d¹⁰ 4s² 4p⁶", elektroneg: 3.00, tahun: 1898, penemu: "William Ramsay & Morris Travers",
+              biloks: "+2, 0", wujud: "Gas",
+              kegunaan: "Lampu kilat fotografi, laser, pencahayaan" },
+            
+            // Beberapa unsur penting lainnya
+            { simbol: "Ag", nama: "Perak", nomor: 47, massa: 107.87, golongan: "Logam Transisi", warna: "logam-transisi",
+              konfigurasi: "[Kr] 4d¹⁰ 5s¹", elektroneg: 1.93, tahun: "Pra-sejarah", penemu: "Dikenal sejak zaman purba",
+              biloks: "+1", wujud: "Padat",
+              kegunaan: "Perhiasan, fotografi, konduktor listrik, mata uang" },
+            { simbol: "Au", nama: "Emas", nomor: 79, massa: 197.00, golongan: "Logam Transisi", warna: "logam-transisi",
+              konfigurasi: "[Xe] 4f¹⁴ 5d¹⁰ 6s¹", elektroneg: 2.54, tahun: "Pra-sejarah", penemu: "Dikenal sejak zaman purba",
+              biloks: "+3, +1", wujud: "Padat",
+              kegunaan: "Perhiasan, investasi, elektronik, penghargaan" },
+            { simbol: "Hg", nama: "Raksa", nomor: 80, massa: 200.59, golongan: "Logam Transisi", warna: "logam-transisi",
+              konfigurasi: "[Xe] 4f¹⁴ 5d¹⁰ 6s²", elektroneg: 2.00, tahun: "Pra-sejarah", penemu: "Dikenal sejak zaman purba",
+              biloks: "+2, +1", wujud: "Cair",
+              kegunaan: "Termometer, barometer, tambal gigi, katalis" },
+            { simbol: "Pb", nama: "Timbal", nomor: 82, massa: 207.2, golongan: "Logam Pasca Transisi", warna: "logam-pasca-transisi",
+              konfigurasi: "[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p²", elektroneg: 2.33, tahun: "Pra-sejarah", penemu: "Dikenal sejak zaman purba",
+              biloks: "+4, +2", wujud: "Padat",
+              kegunaan: "Baterai, pelindung radiasi, kaca, solder" },
+            { simbol: "U", nama: "Uranium", nomor: 92, massa: 238.03, golongan: "Aktinida", warna: "aktinida",
+              konfigurasi: "[Rn] 5f³ 6d¹ 7s²", elektroneg: 1.38, tahun: 1789, penemu: "Martin Heinrich Klaproth",
+              biloks: "+6, +5, +4, +3", wujud: "Padat",
+              kegunaan: "Bahan bakar nuklir, amunisi penetrasi, penanggal radiometrik" }
+        ];
+
+        // MAP POSISI unsur dalam tabel periodik (grid-column, grid-row)
+        const posisiUnsur = {
+            // Periode 1
+            1: { col: 1, row: 1 },   // H
+            2: { col: 18, row: 1 },  // He
+            
+            // Periode 2
+            3: { col: 1, row: 2 },   // Li
+            4: { col: 2, row: 2 },   // Be
+            5: { col: 13, row: 2 },  // B
+            6: { col: 14, row: 2 },  // C
+            7: { col: 15, row: 2 },  // N
+            8: { col: 16, row: 2 },  // O
+            9: { col: 17, row: 2 },  // F
+            10: { col: 18, row: 2 }, // Ne
+            
+            // Periode 3
+            11: { col: 1, row: 3 },  // Na
+            12: { col: 2, row: 3 },  // Mg
+            13: { col: 13, row: 3 }, // Al
+            14: { col: 14, row: 3 }, // Si
+            15: { col: 15, row: 3 }, // P
+            16: { col: 16, row: 3 }, // S
+            17: { col: 17, row: 3 }, // Cl
+            18: { col: 18, row: 3 }, // Ar
+            
+            // Periode 4 - Lengkap
+            19: { col: 1, row: 4 },  // K
+            20: { col: 2, row: 4 },  // Ca
+            
+            // BLOK-d: Kolom 3-12
+            21: { col: 3, row: 4 },  // Sc
+            22: { col: 4, row: 4 },  // Ti
+            23: { col: 5, row: 4 },  // V
+            24: { col: 6, row: 4 },  // Cr
+            25: { col: 7, row: 4 },  // Mn
+            26: { col: 8, row: 4 },  // Fe
+            27: { col: 9, row: 4 },  // Co
+            28: { col: 10, row: 4 }, // Ni
+            29: { col: 11, row: 4 }, // Cu
+            30: { col: 12, row: 4 }, // Zn
+            
+            // Lanjutan Periode 4
+            31: { col: 13, row: 4 }, // Ga
+            32: { col: 14, row: 4 }, // Ge
+            33: { col: 15, row: 4 }, // As
+            34: { col: 16, row: 4 }, // Se
+            35: { col: 17, row: 4 }, // Br
+            36: { col: 18, row: 4 }, // Kr
+            
+            // Beberapa posisi penting lainnya
+            47: { col: 11, row: 5 }, // Ag (periode 5, blok-d)
+            79: { col: 11, row: 6 }, // Au (periode 6, blok-d)
+            80: { col: 12, row: 6 }, // Hg (periode 6, blok-d)
+            82: { col: 14, row: 6 }, // Pb (periode 6, blok-p)
+            92: { col: 4, row: 10 }  // U (di blok aktinida)
+        };
+
+        // FUNGSI MEMBUAT TABEL PERIODIK
+        function buatTabelPeriodik() {
+            const tabel = document.getElementById('tabelPeriodik');
+            
+            // Buat 180 sel (10 baris x 18 kolom)
+            for (let baris = 1; baris <= 10; baris++) {
+                // Tambah label periode di kiri
+                if (baris <= 7) {
+                    const labelPeriode = document.createElement('div');
+                    labelPeriode.className = 'periode-label';
+                    labelPeriode.textContent = baris;
+                    labelPeriode.style.gridColumn = "1";
+                    labelPeriode.style.gridRow = baris;
+                    labelPeriode.style.alignSelf = "center";
+                    tabel.appendChild(labelPeriode);
+                }
+                
+                for (let kolom = 1; kolom <= 18; kolom++) {
+                    const sel = document.createElement('div');
+                    sel.className = 'cell empty';
+                    sel.style.gridColumn = kolom;
+                    sel.style.gridRow = baris;
+                    
+                    // Cari unsur di posisi ini
+                    let unsurDiPosisi = null;
+                    
+                    // Cek di posisiUnsur
+                    for (const [nomor, pos] of Object.entries(posisiUnsur)) {
+                        if (pos.col === kolom && pos.row === baris) {
+                            unsurDiPosisi = unsurKimia.find(u => u.nomor === parseInt(nomor));
+                            break;
+                        }
+                    }
+                    
+                    // Jika ada unsur di posisi ini
+                    if (unsurDiPosisi) {
+                        sel.className = `cell ${unsurDiPosisi.warna}`;
+                        sel.innerHTML = `
+                            <div class="nomor-atom">${unsurDiPosisi.nomor}</div>
+                            <div class="simbol">${unsurDiPosisi.simbol}</div>
+                            <div class="massa">${unsurDiPosisi.massa.toFixed(2)}</div>
+                        `;
+                        sel.onclick = () => tampilkanInfo(unsurDiPosisi);
+                        sel.title = `${unsurDiPosisi.nama} (${unsurDiPosisi.simbol}) - ${unsurDiPosisi.golongan}`;
+                    }
+                    
+                    tabel.appendChild(sel);
+                }
+            }
+            
+            // Tambah label untuk Lantanida dan Aktinida
+            const labelLantanida = document.createElement('div');
+            labelLantanida.textContent = "57-71";
+            labelLantanida.style.gridColumn = "3";
+            labelLantanida.style.gridRow = "9";
+            labelLantanida.style.alignSelf = "center";
+            labelLantanida.style.fontWeight = "bold";
+            labelLantanida.style.color = "#073b4c";
+            labelLantanida.style.fontSize = "0.8rem";
+            tabel.appendChild(labelLantanida);
+            
+            const labelAktinida = document.createElement('div');
+            labelAktinida.textContent = "89-103";
+            labelAktinida.style.gridColumn = "3";
+            labelAktinida.style.gridRow = "10";
+            labelAktinida.style.alignSelf = "center";
+            labelAktinida.style.fontWeight = "bold";
+            labelAktinida.style.color = "#073b4c";
+            labelAktinida.style.fontSize = "0.8rem";
+            tabel.appendChild(labelAktinida);
+        }
+
+        // FUNGSI MENAMPILKAN INFO UNSUR
+        function tampilkanInfo(unsur) {
+            const panel = document.getElementById('infoPanel');
+            document.getElementById('infoSimbol').textContent = unsur.simbol;
+            document.getElementById('infoNama').textContent = unsur.nama;
+            document.getElementById('infoGolongan').textContent = unsur.golongan;
+            document.getElementById('infoNomor').textContent = unsur.nomor;
+            document.getElementById('infoMassa').textContent = unsur.massa;
+            document.getElementById('infoKonfigurasi').textContent = unsur.konfigurasi;
+            document.getElementById('infoElektroneg').textContent = unsur.elektroneg || "Tidak tersedia";
+            document.getElementById('infoTahun').textContent = unsur.tahun;
+            document.getElementById('infoPenemu').textContent = unsur.penemu;
+            document.getElementById('infoBiloks').textContent = unsur.biloks;
+            document.getElementById('infoWujud').textContent = unsur.wujud;
+            document.getElementById('infoKegunaan').textContent = unsur.kegunaan;
+            
+            panel.classList.add('active');
+            
+            // Highlight unsur yang dipilih
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.style.border = '2px solid transparent';
+                cell.style.boxShadow = 'none';
+            });
+            
+            // Cari sel yang berisi unsur ini
+            document.querySelectorAll('.cell').forEach(cell => {
+                if (cell.textContent.includes(unsur.simbol)) {
+                    cell.style.border = '3px solid #ff0000';
+                    cell.style.boxShadow = '0 0 15px rgba(255,0,0,0.5)';
+                }
+            });
+        }
+
+        // FUNGSI RESET
+        function resetInfo() {
+            document.getElementById('infoPanel').classList.remove('active');
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.style.border = '2px solid transparent';
+                cell.style.boxShadow = 'none';
+                cell.style.opacity = '1';
+            });
+        }
+
+        // FUNGSI TAMPILKAN BLOK-D (Logam Transisi)
+        function tampilkanBlokD() {
+            document.querySelectorAll('.cell').forEach(cell => {
+                if (cell.classList.contains('logam-transisi')) {
+                    cell.style.opacity = '1';
+                    cell.style.transform = 'scale(1.1)';
+                    cell.style.boxShadow = '0 0 10px rgba(6, 214, 160, 0.7)';
+                } else {
+                    cell.style.opacity = '0.3';
+                    cell.style.transform = 'scale(1)';
+                    cell.style.boxShadow = 'none';
+                }
+            });
+            
+            // Tampilkan info tentang blok-d
+            alert("🎯 BLOK-d (Logam Transisi Periode 4)\n\nUnsur 21-30: Sc, Ti, V, Cr, Mn, Fe, Co, Ni, Cu, Zn\n\nKarakteristik:\n• Elektron terakhir di subkulit d\n• Kebanyakan memiliki lebih dari satu bilangan oksidasi\n• Sifat logam yang khas: konduktor listrik/panas, kilau logam\n• Banyak digunakan dalam industri dan teknologi");
+        }
+
+        // FUNGSI TAMPILKAN LOGAM ALKALI
+        function tampilkanLogamAlkali() {
+            document.querySelectorAll('.cell').forEach(cell => {
+                if (cell.classList.contains('logam-alkali')) {
+                    cell.style.opacity = '1';
+                    cell.style.transform = 'scale(1.1)';
+                    cell.style.boxShadow = '0 0 10px rgba(255, 107, 107, 0.7)';
+                } else {
+                    cell.style.opacity = '0.3';
+                    cell.style.transform = 'scale(1)';
+                    cell.style.boxShadow = 'none';
+                }
+            });
+        }
+
+        // FUNGSI TAMPILKAN SEMUA
+        function tampilkanSemua() {
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.style.opacity = '1';
+                cell.style.transform = 'scale(1)';
+                cell.style.boxShadow = 'none';
+            });
+        }
+
+        // FUNGSI QUIZ SEDERHANA
+        function mulaiQuiz() {
+            const blokDUnsur = unsurKimia.filter(u => u.nomor >= 21 && u.nomor <= 30);
+            const unsurAcak = blokDUnsur[Math.floor(Math.random() * blokDUnsur.length)];
+            
+            const jawaban = prompt(`🎯 QUIZ KIMIA: LOGAM TRANSISI\n\nUnsur dengan simbol ${unsurAcak.simbol}:\n1. Apa nama unsurnya?\n2. Termasuk periode berapa?\n3. Sebutkan satu kegunaannya!\n\n(Tulis jawaban dipisah koma)`);
+            
+            if (jawaban) {
+                const [namaDitebak, periodeDitebak, kegunaanDitebak] = jawaban.split(',').map(s => s.trim());
+                
+                let skor = 0;
+                let feedback = "\n✅ KUNCI JAWABAN:\n";
+                
+                // Cek nama
+                if (namaDitebak.toLowerCase() === unsurAcak.nama.toLowerCase()) {
+                    skor += 40;
+                    feedback += `✓ Nama: ${unsurAcak.nama} (Benar! +40)\n`;
+                } else {
+                    feedback += `✗ Nama: ${unsurAcak.nama} (Anda: ${namaDitebak})\n`;
+                }
+                
+                // Cek periode
+                if (parseInt(periodeDitebak) === 4) {
+                    skor += 30;
+                    feedback += `✓ Periode: 4 (Benar! +30)\n`;
+                } else {
+                    feedback += `✗ Periode: 4 (Anda: ${periodeDitebak})\n`;
+                }
+                
+                // Cek kegunaan (partial match)
+                if (kegunaanDitebak && unsurAcak.kegunaan.toLowerCase().includes(kegunaanDitebak.toLowerCase())) {
+                    skor += 30;
+                    feedback += `✓ Kegunaan: ${unsurAcak.kegunaan} (Benar! +30)\n`;
+                } else {
+                    feedback += `✗ Kegunaan: ${unsurAcak.kegunaan}\n`;
+                }
+                
+                alert(`SKOR ANDA: ${skor}/100${feedback}\nKlik unsur ${unsurAcak.simbol} di tabel untuk belajar lebih lanjut!`);
+            }
+        }
+
+        // JALANKAN SAAT HALAMAN DIMUAT
+        document.addEventListener('DOMContentLoaded', buatTabelPeriodik);
+
+        // Tampilkan info untuk unsur blok-d pertama secara default
+        window.onload = function() {
+            const skandium = unsurKimia.find(u => u.simbol === "Sc");
+            if (skandium) {
+                // Tunggu sebentar agar animasi terlihat
+                setTimeout(() => {
+                    tampilkanInfo(skandium);
+                    tampilkanBlokD();
+                }, 1000);
+            }
+        };
+    </script>
+    
+    <!-- TAMBAH TOMBOL QUIZ -->
+    <div style="text-align: center; margin-top: 20px;">
+        <button class="btn" onclick="mulaiQuiz()" style="background: #9b59b6; font-size: 1.1rem; padding: 12px 25px;">
+            🎯 Mulai Quiz Blok-d
+        </button>
+        <p style="color: #7f8c8d; margin-top: 10px; font-size: 0.9rem;">
+            Uji pengetahuan tentang logam transisi periode 4!
+        </p>
+    </div>
+</body>
+</html>
